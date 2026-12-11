@@ -1,0 +1,71 @@
+<%- include('partials/header', { title: 'Create student account' }) %>
+<section class="page-heading">
+  <p class="eyebrow">STUDENT ACCESS</p>
+  <h1>Create your account</h1>
+  <p>Use your registration number to sign in and manage your project proposals.</p>
+</section>
+<form class="form-card" action="/register" method="post" enctype="multipart/form-data">
+  <div class="form-grid">
+    <label>Registration number<input name="studentRegNumber" required maxlength="30" autocomplete="username"></label>
+    <label>Gender<select name="studentGender" required><option value="" selected disabled>Select gender</option><% genders.forEach((gender) => { %><option value="<%= gender %>"><%= gender %></option><% }) %></select></label>
+    <label>First name<input name="studentFirstName" required maxlength="80" autocomplete="given-name"></label>
+    <label>Last name<input name="studentLastName" required maxlength="80" autocomplete="family-name"></label>
+    <label>Email<input type="email" name="studentEmail" required maxlength="190" autocomplete="email"></label>
+    <label>Phone number<input name="studentPhoneNumber" required maxlength="30" autocomplete="tel"></label>
+    <label>Department<select id="departmentCode" name="departmentCode" required><option value="">Select department</option><% departments.forEach((department) => { %><option value="<%= department.departmentCode %>"><%= department.departmentName %></option><% }) %></select></label>
+    <label>Program<select id="optionCode" name="optionCode" required><option value="">Select program</option><% departments.forEach((department) => { %><optgroup label="<%= department.departmentName %>"><% department.options.forEach((option) => { %><option value="<%= option.optionCode %>"><%= option.optionName %></option><% }) %></optgroup><% }) %></select></label>
+    <label class="full">Profile image<input type="file" name="profileImage" accept="image/jpeg,image/png,image/webp"><small>Optional. JPEG, PNG, or WebP; maximum 5 MB.</small></label>
+    <label class="full">Password<input type="password" name="password" required minlength="8" autocomplete="new-password"><small>At least 8 characters.</small></label>
+    <label class="full">Confirm password<input type="password" name="confirmPassword" required minlength="8" autocomplete="new-password"></label>
+  </div>
+  <button class="button" type="submit">Create student account</button>
+  <p class="form-foot">Already registered? <a href="/login">Sign in</a></p>
+</form>
+<script>
+  const academicCatalog = <%- JSON.stringify(departments) %>;
+  const departmentSelect = document.getElementById('departmentCode');
+  const optionSelect = document.getElementById('optionCode');
+
+  function appendProgramOption(parent, option, selectedCode) {
+    const element = document.createElement('option');
+    element.value = option.optionCode;
+    element.textContent = option.optionName;
+    element.selected = option.optionCode === selectedCode;
+    parent.appendChild(element);
+  }
+
+  function updatePrograms() {
+    const previousOption = optionSelect.value;
+    const department = academicCatalog.find((item) => item.departmentCode === departmentSelect.value);
+    optionSelect.innerHTML = '<option value="">Select program</option>';
+    optionSelect.disabled = false;
+
+    if (department) {
+      department.options.forEach((option) => appendProgramOption(optionSelect, option, previousOption));
+      return;
+    }
+
+    academicCatalog.forEach((dept) => {
+      const group = document.createElement('optgroup');
+      group.label = dept.departmentName;
+      dept.options.forEach((option) => appendProgramOption(group, option, previousOption));
+      optionSelect.appendChild(group);
+    });
+  }
+
+  departmentSelect.addEventListener('change', updatePrograms);
+  optionSelect.addEventListener('change', () => {
+    if (departmentSelect.value || !optionSelect.value) return;
+    const matchingDepartment = academicCatalog.find((dept) =>
+      dept.options.some((option) => option.optionCode === optionSelect.value)
+    );
+    if (matchingDepartment) {
+      departmentSelect.value = matchingDepartment.departmentCode;
+      updatePrograms();
+    }
+  });
+  window.addEventListener('pageshow', updatePrograms);
+  updatePrograms();
+</script>
+<%- include('partials/footer') %>
+

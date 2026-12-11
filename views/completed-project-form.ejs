@@ -1,0 +1,23 @@
+<%- include('partials/header', { title: 'Submit completed project' }) %>
+<section class="page-heading">
+  <p class="eyebrow">PROJECT COMPLETION</p>
+  <h1><%= completedProject ? 'Revise completed project' : 'Submit completed project' %></h1>
+  <p>Provide the completed work for your approved proposal: <strong><%= proposal.title %></strong></p>
+</section>
+<form class="form-card" action="/proposals/<%= proposal.proposalId %>/completion" method="post">
+  <div class="form-grid">
+    <label>Project code<input name="projectCode" required maxlength="30" value="<%= completedProject ? completedProject.projectCode : '' %>"></label>
+    <label class="full">Project name<input name="projectName" required maxlength="180" value="<%= completedProject ? completedProject.projectName : '' %>"></label>
+    <label class="full">Problem statement<textarea name="projectProblems" required rows="4"><%= completedProject ? completedProject.projectProblems : proposal.problem %></textarea></label>
+    <label class="full">Completed solution<textarea name="projectSolutions" required rows="5"><%= completedProject ? completedProject.projectSolutions : '' %></textarea></label>
+    <label class="full">Abstract<textarea name="projectAbstract" required rows="4"><%= completedProject ? completedProject.projectAbstract : proposal.abstract %></textarea></label>
+    <label>Dissertation URL<input type="url" name="projectDissertation" placeholder="https://..." value="<%= completedProject && completedProject.projectDissertation ? completedProject.projectDissertation : '' %>"></label>
+    <label>Source code URL<input type="url" name="projectSourceCodes" placeholder="https://..." value="<%= completedProject && completedProject.projectSourceCodes ? completedProject.projectSourceCodes : '' %>"></label>
+  </div>
+  <div class="actions">
+    <button class="button" type="submit">Submit for supervisor review</button>
+    <a class="button button-light" href="/dashboard">Cancel</a>
+  </div>
+  <p class="form-foot">After supervisor approval, this project is published in the project library.</p>
+</form>
+<%- include('partials/footer') %>

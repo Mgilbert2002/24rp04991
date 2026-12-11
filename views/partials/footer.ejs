@@ -1,0 +1,12 @@
+  </main>
+  <footer class="footer">
+    <span>&copy;2026 RP Musanze College · Final Year Project Portal | All Rights Reserved</span>
+    <% if (user && user.role === 'student') { %>
+      <a href="/profile">Edit profile</a>
+    <% } else { %>
+      <a href="/coordinator/login">Program staff</a>
+      <a href="/supervisor/login">Supervisor login</a>
+    <% } %>
+  </footer>
+</body>
+</html>

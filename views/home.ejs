@@ -1,0 +1,26 @@
+<%- include('partials/header', { title: 'Welcome' }) %>
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">RP MUSANZE COLLEGE · INNOVATION HUB</p>
+    <h1>Build what<br><span>moves us forward.</span></h1>
+    <p class="lede">Explore completed student projects, submit a fresh idea, and work with your supervisor from proposal to approval.</p>
+    <div class="actions">
+      <a class="button" href="/register">Get started</a>
+      <a class="button button-light" href="/projects">Explore projects</a>
+    </div>
+  </div>
+  <div class="hero-card">
+    <span class="card-mark">FYP</span>
+    <p class="eyebrow">PROJECT LIBRARY</p>
+    <strong><%= projectCount %></strong>
+    <span>completed projects to explore</span>
+    <div class="mini-rule"></div>
+    <p>Find existing solutions before you begin. Give your next idea room to be original.</p>
+  </div>
+</section>
+<section class="feature-grid">
+  <article class="feature"><span>01</span><h2>Search first</h2><p>Browse past projects by topic and program to check what has already been developed.</p></article>
+  <article class="feature"><span>02</span><h2>Shape your proposal</h2><p>Submit your problem, proposed solution, and abstract, then revise it before approval.</p></article>
+  <article class="feature"><span>03</span><h2>Work together</h2><p>Follow supervisor feedback and proposal status in one shared project workspace.</p></article>
+</section>
+<%- include('partials/footer') %>

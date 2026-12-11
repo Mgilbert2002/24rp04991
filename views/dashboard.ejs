@@ -1,0 +1,79 @@
+<%- include('partials/header', { title: 'My workspace' }) %>
+<section class="page-heading split-heading">
+  <div class="student-heading">
+    <% if (student.profileImage) { %><img class="student-profile-image" src="/profile-image" alt="Profile image for <%= student.studentFirstName %>"><% } %>
+    <div><p class="eyebrow"><%= student.Option ? student.Option.optionName : student.optionCode %></p><h1>Hello, <%= student.studentFirstName %>.</h1><p>Your project proposals and supervisor conversations live here.</p></div>
+  </div>
+  <a class="button" href="/proposals/new">New proposal <span aria-hidden="true">+</span></a>
+</section>
+<section class="section-title"><h2>Your proposals</h2><span><%= proposals.length %> total</span></section>
+<% if (!proposals.length) { %>
+  <div class="empty-state"><h2>Start with a project idea</h2><p>Search the library for existing solutions, then submit a proposal for your program.</p><div class="actions"><a class="button" href="/projects">Search projects</a><a class="text-link" href="/proposals/new">Create a proposal →</a></div></div>
+<% } else { %>
+  <section class="proposal-list">
+    <% proposals.forEach((proposal) => { %>
+      <article class="proposal-card">
+        <div class="proposal-main">
+          <% const originalityCheck = originalityChecks.get(proposal.proposalId); %>
+          <div class="card-topline"><span class="tag status-<%= proposal.status.toLowerCase().replaceAll(' ', '-') %>"><%= proposal.status %></span><span class="project-code">Updated <%= new Date(proposal.updatedAt).toLocaleDateString() %></span></div>
+          <h2><a href="/proposals/<%= proposal.proposalId %>"><%= proposal.title %></a></h2>
+          <p><%= proposal.abstract %></p>
+          <p class="muted"><%= proposal.Supervisor ? `Supervisor: ${proposal.Supervisor.supervisorFirstName} ${proposal.Supervisor.supervisorLastName}` : 'Waiting for supervisor assignment' %></p>
+          <% if (originalityCheck) { %>
+            <section class="originality-panel">
+              <h3>Semantic originality check: <%= originalityCheck.similarityBand %> · <%= Number(originalityCheck.overallSimilarity).toFixed(2) %>%</h3>
+              <% if (originalityCheck.reviewStatus === 'Pending') { %>
+                <% if (proposal.Supervisor) { %>
+                  <p>A potential match was found. Your assigned supervisor, <strong><%= proposal.Supervisor.supervisorFirstName %> <%= proposal.Supervisor.supervisorLastName %></strong>, must review the existing project and decide whether your proposal can proceed. Similarity alone does not establish plagiarism.</p>
+                <% } else { %>
+                  <p>A potential match was found. Once a supervisor is assigned, they will review the existing project before approving or rejecting your proposal. Similarity alone does not establish plagiarism.</p>
+                <% } %>
+              <% } else if (originalityCheck.reviewStatus === 'Cleared') { %>
+                <p>Your supervisor reviewed the match and cleared the proposal to continue through proposal review.</p>
+              <% } else if (originalityCheck.reviewStatus === 'Rejected') { %>
+                <p>Your supervisor rejected this proposal as a duplicate. Revise it and submit again for a fresh comparison.</p>
+              <% } else if (originalityCheck.reviewStatus === 'Superseded') { %>
+                <p>This check was replaced by a more recent comparison.</p>
+              <% } else { %>
+                <p>No additional originality review is required at this similarity level. Your supervisor still makes the final proposal decision.</p>
+              <% } %>
+              <% if (originalityCheck.OriginalityMatches.length) { %>
+                <h4>Closest existing projects</h4>
+                <div class="similarity-match-list">
+                  <% originalityCheck.OriginalityMatches.forEach((match) => { %>
+                    <article>
+                      <strong><%= match.matchedTitle %></strong>
+                      <span class="tag"><%= match.sourceType %> · <%= Number(match.overallSimilarity).toFixed(2) %>% overall</span>
+                      <ul>
+                        <li>Title: <%= Number(match.titleSimilarity).toFixed(2) %>%</li>
+                        <li>Problem statement: <%= Number(match.problemSimilarity).toFixed(2) %>%</li>
+                        <li>Proposed solution: <%= Number(match.solutionSimilarity).toFixed(2) %>%</li>
+                        <li>Abstract: <%= Number(match.abstractSimilarity).toFixed(2) %>%</li>
+                      </ul>
+                    </article>
+                  <% }) %>
+                </div>
+              <% } %>
+            </section>
+          <% } %>
+        </div>
+        <div class="proposal-actions">
+          <a class="button button-light button-small" href="/proposals/<%= proposal.proposalId %>">Open</a>
+          <% if (proposal.status !== 'Approved') { %>
+            <a class="text-link" href="/proposals/<%= proposal.proposalId %>/edit">Edit</a>
+            <form action="/proposals/<%= proposal.proposalId %>/delete" method="post" onsubmit="return confirm('Delete this proposal?')"><button class="text-button danger" type="submit">Delete</button></form>
+          <% } else { %>
+            <% const completedProject = completedProjects.find((item) => item.proposalId === proposal.proposalId); %>
+            <% if (!completedProject || completedProject.status === 'Rejected') { %>
+              <a class="text-link" href="/proposals/<%= proposal.proposalId %>/completion"><%= completedProject ? 'Revise completed project' : 'Submit completed project' %></a>
+            <% } else { %>
+              <span class="tag status-<%= completedProject.status.toLowerCase().replaceAll(' ', '-') %>">Completion <%= completedProject.status %></span>
+              <% if (completedProject.status === 'Approved') { %><a class="text-link" href="/projects">View project library</a><% } %>
+            <% } %>
+          <% } %>
+        </div>
+      </article>
+    <% }) %>
+  </section>
+<% } %>
+<%- include('partials/footer') %>

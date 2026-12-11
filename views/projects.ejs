@@ -1,0 +1,29 @@
+<%- include('partials/header', { title: 'Project library' }) %>
+<section class="page-heading split-heading">
+  <div><p class="eyebrow">DISCOVER EXISTING WORK</p><h1>Project library</h1><p>Search completed projects before submitting a new idea.</p></div>
+  <% if (user && user.role === 'student') { %><a class="button" href="/proposals/new">Submit a proposal</a><% } %>
+</section>
+<form class="search-bar" action="/projects" method="get">
+  <label class="search-input">Search projects<input name="q" value="<%= search %>" placeholder="Try a topic, problem, or solution"></label>
+  <label>Program<select name="option"><option value="">All programs</option><% options.forEach((option) => { %><option value="<%= option.optionCode %>" <%= optionCode === option.optionCode ? 'selected' : '' %>><%= option.optionName %></option><% }) %></select></label>
+  <button class="button" type="submit">Search</button>
+</form>
+<p class="result-count"><%= projects.length %> project<%= projects.length === 1 ? '' : 's' %> found</p>
+<% if (!projects.length) { %>
+  <div class="empty-state"><h2>No matching projects yet</h2><p>Try a different search or program filter.</p></div>
+<% } else { %>
+  <section class="project-grid">
+    <% projects.forEach((project) => { %>
+      <article class="project-card">
+        <div class="card-topline"><span class="tag"><%= project.Option ? project.Option.optionName : project.optionCode %></span><span class="project-code"><%= project.projectCode %></span></div>
+        <h2><%= project.projectName %></h2>
+        <p><%= project.projectAbstract %></p>
+        <div class="project-detail"><strong>Problem</strong><p><%= project.projectProblems %></p></div>
+        <div class="project-detail"><strong>Solution</strong><p><%= project.projectSolutions %></p></div>
+        <% if (project.projectDissertation) { %><p><a href="<%= project.projectDissertation %>" target="_blank" rel="noopener noreferrer">View dissertation ↗</a></p><% } %>
+        <% if (project.projectSourceCodes) { %><p><a href="<%= project.projectSourceCodes %>" target="_blank" rel="noopener noreferrer">View source code ↗</a></p><% } %>
+      </article>
+    <% }) %>
+  </section>
+<% } %>
+<%- include('partials/footer') %>

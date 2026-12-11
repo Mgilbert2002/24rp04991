@@ -1,0 +1,13 @@
+<%- include('partials/header', { title: 'Student login' }) %>
+<section class="page-heading">
+  <p class="eyebrow">WELCOME BACK</p>
+  <h1>Student login</h1>
+  <p>Sign in with your registration number and password.</p>
+</section>
+<form class="form-card narrow" action="/login" method="post">
+  <label>Registration number<input name="studentRegNumber" required autocomplete="username"></label>
+  <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+  <button class="button" type="submit">Sign in</button>
+  <p class="form-foot">Need an account? <a href="/register">Register here</a></p>
+</form>
+<%- include('partials/footer') %>

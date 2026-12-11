@@ -1,0 +1,95 @@
+<%- include('partials/header', { title: 'Supervisor inbox' }) %>
+<section class="page-heading">
+  <div class="student-heading">
+    <a class="dashboard-profile-link" href="/supervisor/profile" title="Update your profile and photo" aria-label="Update your profile information">
+      <% if (supervisor && supervisor.profileImage) { %>
+        <img class="student-profile-image" src="/supervisor/profile-image" alt="Profile image for <%= supervisor.supervisorFirstName %>">
+      <% } else { %>
+        <span class="dashboard-profile-placeholder" aria-hidden="true"><%= (supervisor ? supervisor.supervisorFirstName : 'S').charAt(0).toUpperCase() %></span>
+      <% } %>
+    </a>
+    <div>
+      <p class="eyebrow">SUPERVISOR WORKSPACE</p>
+      <h1>Hello, <%= supervisor ? supervisor.supervisorFirstName : 'Supervisor' %>.</h1>
+      <p>Review student ideas, completed project submissions, and respond in project conversations.</p>
+    </div>
+  </div>
+</section>
+<% if (!proposals.length && !completedSubmissions.length) { %><div class="empty-state"><h2>No assigned work</h2><p>Proposals assigned by the program coordinator will appear here.</p></div><% } %>
+<section class="proposal-list">
+  <% proposals.forEach((proposal) => { %>
+    <article class="proposal-card">
+      <div class="proposal-main">
+        <% const originalityCheck = originalityChecks.get(proposal.proposalId); %>
+        <div class="card-topline"><span class="tag status-<%= proposal.status.toLowerCase().replaceAll(' ', '-') %>"><%= proposal.status %></span><span class="project-code"><%= proposal.studentRegNumber %></span></div>
+        <h2><a href="/proposals/<%= proposal.proposalId %>"><%= proposal.title %></a></h2>
+        <p><%= proposal.abstract %></p>
+        <p class="muted">Student: <%= proposal.Student ? `${proposal.Student.studentFirstName} ${proposal.Student.studentLastName}` : proposal.studentRegNumber %></p>
+        <% if (originalityCheck && originalityCheck.reviewStatus === 'Pending') { %>
+          <section class="originality-panel">
+            <h3>Potential existing-project match: <%= Number(originalityCheck.overallSimilarity).toFixed(2) %>%</h3>
+            <p class="originality-hold"><strong>Supervisor review required:</strong> compare the project details below and decide whether this proposal is genuinely new or a duplicate before approving or rejecting it.</p>
+            <% originalityCheck.OriginalityMatches.forEach((match) => { %>
+              <article class="similarity-match">
+                <h4><%= match.matchedTitle %> <span class="tag"><%= match.sourceType %> · <%= Number(match.overallSimilarity).toFixed(2) %>% overall</span></h4>
+                <ul class="similarity-scores">
+                  <li>Title <%= Number(match.titleSimilarity).toFixed(2) %>%</li>
+                  <li>Problem <%= Number(match.problemSimilarity).toFixed(2) %>%</li>
+                  <li>Solution <%= Number(match.solutionSimilarity).toFixed(2) %>%</li>
+                  <li>Abstract <%= Number(match.abstractSimilarity).toFixed(2) %>%</li>
+                </ul>
+                <p><strong>Existing problem:</strong> <%= match.matchedProblem %></p>
+                <p><strong>Existing solution:</strong> <%= match.matchedSolution %></p>
+                <p><strong>Existing abstract:</strong> <%= match.matchedAbstract %></p>
+              </article>
+            <% }) %>
+            <form class="originality-decision-form" action="/supervisor/proposals/<%= proposal.proposalId %>/originality/<%= originalityCheck.checkId %>/review" method="post">
+              <label>Review comments<textarea name="comments" rows="3" maxlength="5000" placeholder="Required when rejecting as a duplicate"></textarea></label>
+              <button class="button button-small" type="submit" name="decision" value="Cleared as original">Not a duplicate — continue review</button>
+              <button class="button button-light button-small" type="submit" name="decision" value="Rejected as duplicate">Reject as duplicate</button>
+            </form>
+          </section>
+        <% } else if (originalityCheck && originalityCheck.reviewStatus === 'Cleared') { %>
+          <p class="tag">Potential match reviewed by supervisor; proposal status can now be decided.</p>
+        <% } else if (originalityCheck && originalityCheck.reviewStatus === 'Rejected') { %>
+          <p class="originality-hold">This proposal was rejected as a duplicate. The student must revise and resubmit it for a fresh comparison.</p>
+        <% } %>
+      </div>
+      <div class="supervisor-actions">
+        <a class="button button-light button-small" href="/proposals/<%= proposal.proposalId %>">Open conversation</a>
+        <% if (!originalityCheck || !['Pending', 'Rejected'].includes(originalityCheck.reviewStatus)) { %>
+          <form action="/supervisor/proposals/<%= proposal.proposalId %>/status" method="post">
+            <label>Set status<select name="status"><option <%= proposal.status === 'Under review' ? 'selected' : '' %>>Under review</option><option <%= proposal.status === 'Approved' ? 'selected' : '' %>>Approved</option><option <%= proposal.status === 'Rejected' ? 'selected' : '' %>>Rejected</option></select></label>
+            <button class="button button-small" type="submit">Update status</button>
+          </form>
+        <% } %>
+      </div>
+    </article>
+  <% }) %>
+</section>
+<section class="section-title section-spaced"><h2>Completed projects awaiting review</h2><span><%= completedSubmissions.length %> submitted</span></section>
+<% if (!completedSubmissions.length) { %><div class="empty-state compact"><p>No completed project submissions are waiting for your review.</p></div><% } %>
+<section class="proposal-list">
+  <% completedSubmissions.forEach((submission) => { %>
+    <article class="proposal-card">
+      <div class="proposal-main">
+        <div class="card-topline"><span class="tag status-under-review">Under review</span><span class="project-code"><%= submission.projectCode %></span></div>
+        <h2><%= submission.projectName %></h2>
+        <p class="muted">Proposal: <%= submission.Proposal ? submission.Proposal.title : `#${submission.proposalId}` %> · Student: <%= submission.Proposal && submission.Proposal.Student ? `${submission.Proposal.Student.studentFirstName} ${submission.Proposal.Student.studentLastName}` : submission.studentRegNumber %></p>
+        <p><%= submission.projectAbstract %></p>
+        <div class="project-detail"><strong>Problem</strong><p><%= submission.projectProblems %></p></div>
+        <div class="project-detail"><strong>Solution</strong><p><%= submission.projectSolutions %></p></div>
+        <% if (submission.projectDissertation) { %><p><a href="<%= submission.projectDissertation %>" target="_blank" rel="noopener noreferrer">View dissertation ↗</a></p><% } %>
+        <% if (submission.projectSourceCodes) { %><p><a href="<%= submission.projectSourceCodes %>" target="_blank" rel="noopener noreferrer">View source code ↗</a></p><% } %>
+      </div>
+      <div class="supervisor-actions">
+        <a class="button button-light button-small" href="/proposals/<%= submission.proposalId %>">Open conversation</a>
+        <form action="/supervisor/completed-projects/<%= submission.submissionId %>/review" method="post">
+          <button class="button button-small" type="submit" name="status" value="Approved">Approve and publish</button>
+          <button class="button button-light button-small" type="submit" name="status" value="Rejected">Reject for revision</button>
+        </form>
+      </div>
+    </article>
+  <% }) %>
+</section>
+<%- include('partials/footer') %>

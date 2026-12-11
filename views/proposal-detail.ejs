@@ -1,0 +1,36 @@
+<%- include('partials/header', { title: proposal.title }) %>
+<a class="back-link" href="<%= user.role === 'supervisor' ? '/supervisor' : user.role === 'coordinator' ? '/coordinator' : '/dashboard' %>">← Back to workspace</a>
+<section class="detail-heading">
+  <div class="card-topline"><span class="tag status-<%= proposal.status.toLowerCase().replaceAll(' ', '-') %>"><%= proposal.status %></span><span class="project-code">Proposal #<%= proposal.proposalId %></span></div>
+  <h1><%= proposal.title %></h1>
+  <p>Submitted by <%= proposal.Student ? `${proposal.Student.studentFirstName} ${proposal.Student.studentLastName}` : 'Student' %> · <%= proposal.studentRegNumber %></p>
+  <p class="muted"><%= proposal.Supervisor ? `Supervisor: ${proposal.Supervisor.supervisorFirstName} ${proposal.Supervisor.supervisorLastName}` : 'No supervisor assigned yet' %></p>
+</section>
+<section class="detail-grid">
+  <article class="detail-panel"><p class="eyebrow">THE PROBLEM</p><p><%= proposal.problem %></p></article>
+  <article class="detail-panel"><p class="eyebrow">PROPOSED SOLUTION</p><p><%= proposal.solution %></p></article>
+  <article class="detail-panel full"><p class="eyebrow">ABSTRACT</p><p><%= proposal.abstract %></p></article>
+</section>
+<section class="messages-section">
+  <div class="section-title"><h2>Supervisor conversation</h2><span><%= messages.length %> messages</span></div>
+  <% if (!proposal.supervisorEmail) { %>
+    <div class="empty-state compact"><p>A program coordinator will assign a supervisor before messaging begins.</p></div>
+  <% } else { %>
+    <div class="message-list">
+      <% if (!messages.length) { %><p class="muted">No messages yet. Start the conversation below.</p><% } %>
+      <% messages.forEach((message) => { %>
+        <article class="message <%= message.senderRole === user.role ? 'message-own' : '' %>">
+          <div class="message-meta"><strong><%= message.senderRole === 'student' ? 'Student' : 'Supervisor' %></strong><time><%= new Date(message.createdAt).toLocaleString() %></time></div>
+          <p><%= message.body %></p>
+        </article>
+      <% }) %>
+    </div>
+    <% if (user.role !== 'coordinator') { %>
+    <form class="message-form" action="/proposals/<%= proposal.proposalId %>/messages" method="post">
+      <label class="full">Write a message<textarea name="body" rows="3" required maxlength="5000" placeholder="Share a question or update with your supervisor"></textarea></label>
+      <button class="button" type="submit">Send message</button>
+    </form>
+    <% } %>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

@@ -1,0 +1,25 @@
+{
+  "name": "24rp04991",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RP Musanze Final Year Project Portal",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node --check server.js && node --check models.js && node --check sequelize.js && node --check proposal-similarity.js && node --check scripts/download-similarity-model.js && node --check public/password-toggle.js",
+    "test": "node --test",
+    "originality:download-model": "node scripts/download-similarity-model.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "mysql2": "^3.26.4",
+    "sequelize": "^6.37.8"
+  }
+}

@@ -1,0 +1,26 @@
+<%- include('partials/header', { title: 'Supervisor profile' }) %>
+<section class="page-heading">
+  <p class="eyebrow">SUPERVISOR ACCOUNT SETTINGS</p>
+  <h1>Edit your profile</h1>
+  <p>Update your personal details and password.</p>
+</section>
+<form class="form-card" action="/supervisor/profile" method="post" enctype="multipart/form-data">
+  <div class="form-grid">
+    <label>Email<input type="email" value="<%= supervisor.supervisorEmail %>" readonly></label>
+    <label>Project code<input value="<%= supervisor.projectCode || 'Not assigned' %>" readonly></label>
+    <label>First name<input name="supervisorFirstName" required maxlength="80" autocomplete="given-name" value="<%= supervisor.supervisorFirstName %>"></label>
+    <label>Last name<input name="supervisorLastName" required maxlength="80" autocomplete="family-name" value="<%= supervisor.supervisorLastName %>"></label>
+    <label class="full">Phone number<input name="supervisorPhoneNumber" required maxlength="30" autocomplete="tel" value="<%= supervisor.supervisorPhoneNumber %>"></label>
+    <% if (supervisor.profileImage) { %>
+      <div class="profile-image-preview full"><span>Current profile image</span><img class="student-profile-image" src="/supervisor/profile-image" alt="Your current profile image"></div>
+    <% } %>
+    <label class="full">New profile image<input type="file" name="profileImage" accept="image/jpeg,image/png,image/webp"><small>Optional. Leave empty to keep the current image. JPEG, PNG, or WebP; maximum 5 MB.</small></label>
+    <label>New password<input type="password" name="password" minlength="8" autocomplete="new-password"><small>Optional. Leave empty to keep the current password.</small></label>
+    <label>Confirm new password<input type="password" name="confirmPassword" minlength="8" autocomplete="new-password"></label>
+  </div>
+  <div class="actions">
+    <button class="button" type="submit">Save changes</button>
+    <a class="text-link" href="/supervisor">Cancel</a>
+  </div>
+</form>
+<%- include('partials/footer') %>

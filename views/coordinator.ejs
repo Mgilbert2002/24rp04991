@@ -1,0 +1,101 @@
+<%- include('partials/header', { title: 'Program coordinator' }) %>
+<section class="page-heading"><p class="eyebrow">PROGRAM ADMINISTRATION</p><h1>Proposal review</h1><p>Assign a supervisor to a proposal and manage staff accounts.</p></section>
+<section class="form-card">
+  <h3>Add a coordinator</h3>
+  <form action="/coordinator/accounts" method="post">
+    <div class="form-grid">
+      <label>First name<input name="firstName" required maxlength="80"></label>
+      <label>Last name<input name="lastName" required maxlength="80"></label>
+      <label>Email<input type="email" name="email" required maxlength="190" autocomplete="email"></label>
+      <label class="full">Password<input type="password" name="password" required minlength="8" autocomplete="new-password"><small>At least 8 characters.</small></label>
+    </div>
+    <button class="button" type="submit">Create coordinator account</button>
+  </form>
+</section>
+<section class="section-title"><h2>Submitted proposals</h2><span><%= proposals.length %> total</span></section>
+<% if (!proposals.length) { %><div class="empty-state"><p>No proposals have been submitted yet.</p></div><% } %>
+<section class="proposal-list">
+  <% proposals.forEach((proposal) => { %>
+    <article class="proposal-card">
+      <div class="proposal-main">
+        <div class="card-topline"><span class="tag status-<%= proposal.status.toLowerCase().replaceAll(' ', '-') %>"><%= proposal.status %></span><span class="project-code"><%= proposal.studentRegNumber %></span></div>
+        <h2><a href="/proposals/<%= proposal.proposalId %>"><%= proposal.title %></a></h2>
+        <p><%= proposal.abstract %></p>
+        <p class="muted"><%= proposal.Supervisor ? `Assigned: ${proposal.Supervisor.supervisorFirstName} ${proposal.Supervisor.supervisorLastName}` : 'Unassigned' %></p>
+      </div>
+      <% if (supervisors.length) { %>
+        <form class="assign-form" action="/coordinator/proposals/<%= proposal.proposalId %>/assign" method="post">
+          <label>Assign supervisor<select name="supervisorEmail" required><option value="">Select supervisor</option><% supervisors.forEach((supervisor) => { %><option value="<%= supervisor.supervisorEmail %>" <%= proposal.supervisorEmail === supervisor.supervisorEmail ? 'selected' : '' %>><%= supervisor.supervisorFirstName %> <%= supervisor.supervisorLastName %></option><% }) %></select></label>
+          <button class="button button-small" type="submit">Assign</button>
+        </form>
+      <% } %>
+    </article>
+  <% }) %>
+</section>
+<section class="section-title section-spaced"><h2>Supervisor originality review history</h2><span><%= originalityHistory.length %> recorded</span></section>
+<% if (originalityHistory.length) { %>
+  <section class="proposal-list">
+    <% originalityHistory.forEach((check) => { %>
+      <article class="proposal-card">
+        <div class="proposal-main">
+          <div class="card-topline"><span class="tag status-<%= check.reviewStatus.toLowerCase() %>"><%= check.reviewStatus %></span><span class="project-code"><%= Number(check.overallSimilarity).toFixed(2) %>% overall</span></div>
+          <h3><%= check.candidateTitle %></h3>
+          <p class="muted">Submitted by <%= check.Proposal && check.Proposal.Student ? `${check.Proposal.Student.studentFirstName} ${check.Proposal.Student.studentLastName}` : 'Student' %> · proposal #<%= check.proposalId %></p>
+          <% check.OriginalityDecisions.forEach((decision) => { %>
+            <p><strong><%= decision.decision %></strong> — <%= decision.reviewerEmail %><% if (decision.comments) { %>: <%= decision.comments %><% } %></p>
+          <% }) %>
+        </div>
+      </article>
+    <% }) %>
+  </section>
+<% } %>
+<section class="section-title section-spaced"><h2>Supervisor-approved student projects</h2><span><%= completedSubmissions.length %> published</span></section>
+<% if (!completedSubmissions.length) { %><div class="empty-state compact"><p>Completed projects approved by supervisors will appear here and in the public project library.</p></div><% } else { %>
+  <section class="proposal-list">
+    <% completedSubmissions.forEach((submission) => { %>
+      <article class="proposal-card">
+        <div class="proposal-main">
+          <div class="card-topline"><span class="tag"><%= submission.projectCode %></span><span class="project-code"><%= submission.Option ? submission.Option.optionName : submission.optionCode %></span></div>
+          <h3><%= submission.projectName %></h3>
+          <p class="muted">Student: <%= submission.Student ? `${submission.Student.studentFirstName} ${submission.Student.studentLastName}` : submission.studentRegNumber %> · Proposal: <%= submission.Proposal ? submission.Proposal.title : `#${submission.proposalId}` %></p>
+          <p><%= submission.projectAbstract %></p>
+          <div class="project-detail"><strong>Problem</strong><p><%= submission.projectProblems %></p></div>
+          <div class="project-detail"><strong>Solution</strong><p><%= submission.projectSolutions %></p></div>
+          <% if (submission.projectDissertation) { %><p><a href="<%= submission.projectDissertation %>" target="_blank" rel="noopener noreferrer">View dissertation ↗</a></p><% } %>
+          <% if (submission.projectSourceCodes) { %><p><a href="<%= submission.projectSourceCodes %>" target="_blank" rel="noopener noreferrer">View source code ↗</a></p><% } %>
+        </div>
+      </article>
+    <% }) %>
+  </section>
+<% } %>
+<section class="section-title section-spaced"><h2>Completed project library</h2><span><%= projects.length %> published</span></section>
+<form class="form-card" action="/coordinator/projects" method="post">
+  <h3>Add a completed student project</h3>
+  <div class="form-grid">
+    <label>Project code<input name="projectCode" required maxlength="30"></label>
+    <label>Program<select name="optionCode" required><option value="">Select program</option><% options.forEach((option) => { %><option value="<%= option.optionCode %>"><%= option.optionName %></option><% }) %></select></label>
+    <label class="full">Project name<input name="projectName" required maxlength="180"></label>
+    <label class="full">Problem statement<textarea name="projectProblems" required rows="3"></textarea></label>
+    <label class="full">Solution<textarea name="projectSolutions" required rows="3"></textarea></label>
+    <label class="full">Abstract<textarea name="projectAbstract" required rows="3"></textarea></label>
+    <label>Dissertation URL<input type="url" name="projectDissertation" placeholder="https://..."></label>
+    <label>Source code URL<input type="url" name="projectSourceCodes" placeholder="https://..."></label>
+  </div>
+  <button class="button" type="submit">Publish completed project</button>
+</form>
+<% if (projects.length) { %>
+  <div class="compact-project-list">
+    <% projects.forEach((project) => { %><div><strong><%= project.projectName %></strong><span><%= project.Option ? project.Option.optionName : project.optionCode %> · <%= project.projectCode %></span></div><% }) %>
+  </div>
+<% } %>
+<section class="section-title section-spaced"><h2>Supervisor accounts</h2><span><%= supervisors.length %> registered</span></section>
+<form class="form-card" action="/coordinator/supervisors" method="post">
+  <h3>Add a supervisor</h3>
+  <div class="form-grid">
+    <label>First name<input name="firstName" required maxlength="80"></label><label>Last name<input name="lastName" required maxlength="80"></label>
+    <label>Email<input type="email" name="email" required maxlength="190"></label><label>Phone number<input name="phone" required maxlength="30"></label>
+    <label class="full">Temporary password<input type="password" name="password" required minlength="8"><small>Share securely; the supervisor can use it to sign in.</small></label>
+  </div>
+  <button class="button" type="submit">Create supervisor</button>
+</form>
+<%- include('partials/footer') %>

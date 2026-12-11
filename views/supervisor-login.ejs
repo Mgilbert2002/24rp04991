@@ -1,0 +1,8 @@
+<%- include('partials/header', { title: 'Supervisor login' }) %>
+<section class="page-heading"><p class="eyebrow">SUPERVISOR ACCESS</p><h1>Supervisor login</h1><p>Sign in with the email and password provided by the program coordinator.</p></section>
+<form class="form-card narrow" action="/supervisor/login" method="post">
+  <label>Email<input type="email" name="email" required autocomplete="username"></label>
+  <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+  <button class="button" type="submit">Sign in</button>
+</form>
+<%- include('partials/footer') %>

@@ -1,0 +1,17 @@
+<%- include('partials/header', { title: proposal ? 'Edit proposal' : 'New proposal' }) %>
+<section class="page-heading">
+  <p class="eyebrow">PROJECT PROPOSAL</p>
+  <h1><%= proposal ? 'Refine your proposal' : 'Submit your project idea' %></h1>
+  <p>Describe the problem, your proposed solution, and the project's scope.</p>
+</section>
+<form class="form-card" action="<%= proposal ? `/proposals/${proposal.proposalId}/update` : '/proposals' %>" method="post">
+  <div class="form-grid">
+    <label class="full">Project title<input name="title" required maxlength="180" value="<%= proposal ? proposal.title : '' %>"></label>
+    <label class="full">Problem statement<textarea name="problem" required rows="5"><%= proposal ? proposal.problem : '' %></textarea></label>
+    <label class="full">Proposed solution<textarea name="solution" required rows="5"><%= proposal ? proposal.solution : '' %></textarea></label>
+    <label class="full">Abstract<textarea name="abstract" required rows="5"><%= proposal ? proposal.abstract : '' %></textarea></label>
+  </div>
+  <div class="actions"><button class="button" type="submit"><%= proposal ? 'Save changes' : 'Submit proposal' %></button><a class="button button-light" href="/dashboard">Cancel</a></div>
+  <p class="form-foot">Each submission or revision is compared with existing proposals and completed projects using a local semantic model. If a potential match is found, your assigned supervisor will review it before approving or rejecting your proposal.</p>
+</form>
+<%- include('partials/footer') %>

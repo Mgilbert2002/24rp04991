@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | RP Musanze FYP Portal</title>
+  <link rel="icon" type="image/png" href="/rp-fyp-portal-logo.png">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/password-toggle.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="RP FYP Portal home">
+      <img src="/rp-fyp-portal-logo.png" alt="RP FYP Portal">
+    </a>
+    <nav>
+      <a href="/projects">Project library</a>
+      <% if (user && user.role === 'student') { %>
+        <a href="/dashboard">Dashboard</a>
+        <a class="header-profile" href="/profile" aria-label="View and edit your profile">
+          <% if (user.hasProfileImage) { %>
+            <img class="header-profile-image" src="/profile-image" alt="">
+          <% } else { %>
+            <span class="header-profile-placeholder" aria-hidden="true"><%= (user.name || 'Student').charAt(0).toUpperCase() %></span>
+          <% } %>
+          <span>Profile</span>
+        </a>
+      <% } else if (user && user.role === 'supervisor') { %>
+        <a href="/supervisor">Dashboard</a>
+        <a class="header-profile" href="/supervisor/profile" aria-label="View and edit your profile">
+          <% if (user.hasProfileImage) { %>
+            <img class="header-profile-image" src="/supervisor/profile-image" alt="">
+          <% } else { %>
+            <span class="header-profile-placeholder" aria-hidden="true"><%= (user.name || 'Supervisor').charAt(0).toUpperCase() %></span>
+          <% } %>
+          <span>Profile</span>
+        </a>
+      <% } else if (user && user.role === 'coordinator') { %>
+        <a href="/coordinator">Dashboard</a>
+      <% } else { %>
+        <a href="/login">Student login</a>
+        <a class="nav-cta" href="/register">Create account</a>
+      <% } %>
+      <% if (user) { %>
+        <form action="/logout" method="post"><button class="nav-link" type="submit">Sign out</button></form>
+      <% } %>
+    </nav>
+  </header>
+  <main class="container">
+    <% if (notice) { %><div class="notice" role="status"><%= notice %></div><% } %>
